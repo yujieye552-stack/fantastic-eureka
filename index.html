@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>殘酷二選一 | 咱們班的專屬最終版 (15題)</title>
+  <style>
+    :root {
+      --text-main: #f8fafc;
+      --text-muted: #e9d5ff;
+      --card-bg: rgba(24, 12, 32, 0.72);
+      --accent: #c084fc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Microsoft JhengHei", sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 20%, rgba(168, 85, 247, 0.36) 0%, transparent 45%),
+        radial-gradient(circle at 88% 80%, rgba(220, 38, 38, 0.32) 0%, transparent 45%),
+        linear-gradient(135deg, #2e1065 0%, #1c0c2b 42%, #290910 72%, #120407 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 20px 40px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* 背景低調浮水印圖層（BTS & Stray Kids 豐富極簡元素） */
+    .bg-elements {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .bg-svg {
+      position: absolute;
+      opacity: 0.085;
+      filter: blur(0.35px);
+    }
+
+    /* BTS 區域（偏左、紫色調） */
+    .bg-bts-door {
+      top: 7%;
+      left: 4%;
+      width: 130px;
+      height: 130px;
+      transform: rotate(-12deg);
+    }
+
+    .bg-bts-whale {
+      top: 46%;
+      left: 3%;
+      width: 120px;
+      height: 80px;
+      opacity: 0.07;
+      transform: rotate(8deg);
+    }
+
+    .bg-bts-bomb {
+      bottom: 8%;
+      left: 6%;
+      width: 95px;
+      height: 120px;
+      opacity: 0.075;
+      transform: rotate(-10deg);
+    }
+
+    .bg-bts-butterfly {
+      top: 24%;
+      left: 16%;
+      width: 72px;
+      height: 72px;
+      opacity: 0.08;
+      transform: rotate(18deg);
+    }
+
+    .bg-bts-text {
+      position: absolute;
+      bottom: 24%;
+      left: 14%;
+      font-size: 0.95rem;
+      letter-spacing: 5px;
+      font-weight: 800;
+      color: #e9d5ff;
+      opacity: 0.06;
+      transform: rotate(-14deg);
+    }
+
+    /* Stray Kids 區域（偏右、紅色調） */
+    .bg-skz-compass {
+      bottom: 6%;
+      right: 4%;
+      width: 165px;
+      height: 165px;
+      transform: rotate(15deg);
+    }
+
+    .bg-skz-bolt {
+      top: 12%;
+      right: 12%;
+      width: 85px;
+      height: 110px;
+      opacity: 0.08;
+      transform: rotate(14deg);
+    }
+
+    .bg-skz-wave {
+      top: 48%;
+      right: 3%;
+      width: 140px;
+      height: 60px;
+      opacity: 0.075;
+    }
+
+    .bg-skz-diamond {
+      bottom: 30%;
+      right: 13%;
+      width: 80px;
+      height: 80px;
+      opacity: 0.07;
+      transform: rotate(-12deg);
+    }
+
+    .bg-skz-text {
+      position: absolute;
+      top: 26%;
+      right: 5%;
+      font-size: 0.9rem;
+      letter-spacing: 4px;
+      font-weight: 800;
+      color: #fecaca;
+      opacity: 0.06;
+      transform: rotate(12deg);
+    }
+
+    /* 中央與角落微光星點 / 星軌 */
+    .bg-stars-left {
+      top: 14%;
+      left: 26%;
+      width: 110px;
+      height: 110px;
+      opacity: 0.09;
+    }
+
+    .bg-stars-right {
+      bottom: 14%;
+      right: 26%;
+      width: 110px;
+      height: 110px;
+      opacity: 0.09;
+    }
+
+    .bg-orbit-top {
+      top: -20px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-4deg);
+      width: 520px;
+      height: 120px;
+      opacity: 0.05;
+    }
+
+    .bg-orbit-bottom {
+      bottom: 10px;
+      left: 18%;
+      width: 160px;
+      height: 120px;
+      opacity: 0.06;
+      transform: rotate(-8deg);
+    }
+
+    /* 細微斜向光影帶 */
+    .bg-slash {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        linear-gradient(125deg, transparent 36%, rgba(192, 132, 252, 0.045) 36.2%, transparent 37%),
+        linear-gradient(125deg, transparent 42%, rgba(192, 132, 252, 0.04) 42.3%, transparent 43.2%),
+        linear-gradient(125deg, transparent 58%, rgba(248, 113, 113, 0.04) 58.2%, transparent 59%),
+        linear-gradient(125deg, transparent 65%, rgba(248, 113, 113, 0.035) 65.2%, transparent 66%);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      position: relative;
+      z-index: 1;
+      margin-top: 28px;
+    }
+
+    .sound-toggle {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid rgba(216, 180, 254, 0.28);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      backdrop-filter: blur(8px);
+      z-index: 20;
+    }
+
+    .sound-toggle:hover { background: rgba(126, 34, 206, 0.45); }
+    .sound-toggle.muted { color: #9ca3af; opacity: 0.75; }
+
+    header {
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.75rem;
+      letter-spacing: 3px;
+      background: linear-gradient(90deg, #d8b4fe 0%, #c084fc 45%, #fca5a5 75%, #ef4444 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+      filter: drop-shadow(0 2px 14px rgba(168, 85, 247, 0.25));
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 28px;
+      background: var(--card-bg);
+      border: 1px solid rgba(216, 180, 254, 0.22);
+      padding: 13px 24px;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+      font-size: 0.98rem;
+      backdrop-filter: blur(10px);
+    }
+
+    .stats {
+      color: #fca5a5;
+      font-weight: bold;
+    }
+
+    .pool-info {
+      color: #e9d5ff;
+    }
+
+    .arena {
+      width: 100%;
+      display: flex;
+      position: relative;
+      gap: 20px;
+      min-height: 340px;
+    }
+
+    .option-card {
+      flex: 1;
+      border-radius: 20px;
+      padding: 44px 32px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.3s;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);
+    }
+
+    .option-card:hover:not(:disabled) { transform: translateY(-5px) scale(1.02); }
+    .option-card:active:not(:disabled) { transform: scale(0.98); }
+
+    /* 選項 A：深紫漸層（BTS 氛圍） */
+    .option-card.opt-a {
+      background: linear-gradient(145deg, #4c1d95 0%, #7e22ce 55%, #9333ea 100%);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+    }
+
+    /* 選項 B：熾紅漸層（Stray Kids 氛圍） */
+    .option-card.opt-b {
+      background: linear-gradient(145deg, #7f1d1d 0%, #b91c1c 55%, #dc2626 100%);
+      border: 1px solid rgba(252, 165, 165, 0.32);
+    }
+
+    .option-card.dimmed { opacity: 0.52; transform: scale(0.97); }
+    .option-card.selected {
+      box-shadow: 0 0 0 3px #ffffff, 0 0 28px rgba(255, 255, 255, 0.3), 0 12px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .option-text {
+      font-size: 1.48rem;
+      font-weight: bold;
+      line-height: 1.5;
+      z-index: 2;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .result-overlay {
+      margin-top: 20px;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.4s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .result-overlay.show { opacity: 1; transform: translateY(0); }
+
+    .percent {
+      font-size: 3rem;
+      font-weight: 800;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .votes-count { font-size: 0.9rem; opacity: 0.92; }
+
+    .fill-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 0%;
+      background: rgba(0, 0, 0, 0.22);
+      transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+    }
+
+    .vs-badge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: linear-gradient(135deg, #4c1d95 0%, #1f0d24 50%, #991b1b 100%);
+      color: #ffffff;
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 900;
+      font-size: 1.38rem;
+      letter-spacing: 1px;
+      z-index: 10;
+      border: 3px solid rgba(255, 255, 255, 0.5);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
+      pointer-events: none;
+    }
+
+    /* 結算畫面樣式 */
+    .finish-screen {
+      width: 100%;
+      background: var(--card-bg);
+      border-radius: 20px;
+      padding: 60px 30px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      min-height: 340px;
+      justify-content: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .finish-screen.show {
+      display: flex;
+    }
+
+    .finish-emoji {
+      font-size: 4rem;
+    }
+
+    .finish-title {
+      font-size: 2.2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, #e9d5ff, #c084fc, #fca5a5, #ffffff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .finish-subtitle {
+      color: #e2e8f0;
+      font-size: 1.1rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 13px 38px;
+      border-radius: 12px;
+      border: none;
+      font-size: 1.05rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-next {
+      background: linear-gradient(135deg, #9333ea 0%, #be123c 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 4px 16px rgba(147, 51, 234, 0.35);
+    }
+
+    .btn-next:hover {
+      background: linear-gradient(135deg, #a855f7 0%, #e11d48 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 22px rgba(225, 29, 72, 0.4);
+    }
+
+    .reset-link {
+      font-size: 0.86rem;
+      color: #d8b4fe;
+      background: none;
+      border: none;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 2px;
+      opacity: 0.82;
+    }
+
+    .reset-link:hover { opacity: 1; color: #ffffff; }
+
+    @media (max-width: 680px) {
+      body {
+        justify-content: flex-start;
+        padding: 68px 16px 32px;
+      }
+      .container {
+        margin-top: 12px;
+        gap: 20px;
+      }
+      .sound-toggle {
+        top: 14px;
+        right: 16px;
+      }
+      .arena { flex-direction: column; gap: 16px; min-height: auto; }
+      .option-card { min-height: 200px; padding: 30px 20px; }
+      .option-text { font-size: 1.25rem; }
+      .vs-badge { width: 52px; height: 52px; font-size: 1.1rem; }
+      .bg-bts-text, .bg-skz-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 低調但豐富的背景裝飾（紫色漸層 × 紅色漸層 + BTS & Stray Kids 極簡元素） -->
+  <div class="bg-slash"></div>
+  <div class="bg-elements" aria-hidden="true">
+
+    <!-- ===== BTS 元素區（偏左、紫調） ===== -->
+    <!-- 極簡雙門幾何剪影 -->
+    <svg class="bg-svg bg-bts-door" viewBox="0 0 100 100" fill="none">
+      <polygon points="18,15 44,24 44,76 18,85" stroke="#e9d5ff" stroke-width="2.5" fill="rgba(216,180,254,0.18)"/>
+      <polygon points="82,15 56,24 56,76 82,85" stroke="#e9d5ff" stroke-width="2.5" fill="rgba(216,180,254,0.18)"/>
+    </svg>
+
+    <!-- 極簡蝴蝶線條 (Butterfly) -->
+    <svg class="bg-svg bg-bts-butterfly" viewBox="0 0 100 100" fill="none">
+      <path d="M50 52 C38 25, 14 26, 20 50 C23 62, 42 60, 50 52 Z" stroke="#e9d5ff" stroke-width="2" fill="rgba(216,180,254,0.12)"/>
+      <path d="M50 52 C62 25, 86 26, 80 50 C77 62, 58 60, 50 52 Z" stroke="#e9d5ff" stroke-width="2" fill="rgba(216,180,254,0.12)"/>
+      <path d="M50 52 C36 60, 26 78, 38 82 C45 84, 48 68, 50 52 Z" stroke="#e9d5ff" stroke-width="1.8" fill="rgba(216,180,254,0.08)"/>
+      <path d="M50 52 C64 60, 74 78, 62 82 C55 84, 52 68, 50 52 Z" stroke="#e9d5ff" stroke-width="1.8" fill="rgba(216,180,254,0.08)"/>
+    </svg>
+
+    <!-- 極簡鯨魚剪影 (Whalien 52) -->
+    <svg class="bg-svg bg-bts-whale" viewBox="0 0 140 80" fill="none">
+      <path d="M18 45 C28 22, 72 16, 102 32 C112 37, 120 33, 128 22 C126 36, 122 44, 132 52 C118 52, 112 46, 104 45 C82 60, 32 62, 18 45 Z" stroke="#d8b4fe" stroke-width="2" fill="rgba(216,180,254,0.1)"/>
+      <circle cx="36" cy="41" r="2" fill="#e9d5ff"/>
+    </svg>
+
+    <!-- 極簡圓球應援燈剪影 (Army Bomb) -->
+    <svg class="bg-svg bg-bts-bomb" viewBox="0 0 100 130" fill="none">
+      <circle cx="50" cy="48" r="28" stroke="#e9d5ff" stroke-width="2.2" fill="rgba(216,180,254,0.08)"/>
+      <path d="M40 21 C45 14, 55 14, 60 21" stroke="#e9d5ff" stroke-width="2"/>
+      <rect x="42" y="76" width="16" height="36" rx="4" stroke="#e9d5ff" stroke-width="2" fill="rgba(216,180,254,0.08)"/>
+      <circle cx="50" cy="48" r="5" fill="#e9d5ff" opacity="0.6"/>
+    </svg>
+
+    <div class="bg-bts-text">BORAHAE • 7</div>
+
+    <!-- ===== Stray Kids 元素區（偏右、紅調） ===== -->
+    <!-- 極簡羅盤星芒線條 -->
+    <svg class="bg-svg bg-skz-compass" viewBox="0 0 120 120" fill="none">
+      <circle cx="60" cy="60" r="48" stroke="#fecaca" stroke-width="1.6" stroke-dasharray="4 6"/>
+      <circle cx="60" cy="60" r="34" stroke="#fca5a5" stroke-width="1" opacity="0.7"/>
+      <polygon points="60,6 68,52 114,60 68,68 60,114 52,68 6,60 52,52" stroke="#fecaca" stroke-width="1.8" fill="rgba(255,255,255,0.08)"/>
+      <line x1="26" y1="26" x2="94" y2="94" stroke="#fca5a5" stroke-width="1.2"/>
+      <line x1="94" y1="26" x2="26" y2="94" stroke="#fca5a5" stroke-width="1.2"/>
+    </svg>
+
+    <!-- 極簡閃電 (Thunderous) -->
+    <svg class="bg-svg bg-skz-bolt" viewBox="0 0 80 120" fill="none">
+      <polygon points="48,6 14,66 38,66 28,114 66,50 42,50" stroke="#fca5a5" stroke-width="2.2" fill="rgba(252,165,165,0.12)"/>
+    </svg>
+
+    <!-- 極簡聲波線條 (MIROH / 音樂節奏感) -->
+    <svg class="bg-svg bg-skz-wave" viewBox="0 0 140 60" fill="none">
+      <line x1="12" y1="24" x2="12" y2="36" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="28" y1="14" x2="28" y2="46" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="44" y1="22" x2="44" y2="38" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="60" y1="8"  x2="60" y2="52" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="76" y1="18" x2="76" y2="42" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="92" y1="12" x2="92" y2="48" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="108" y1="24" x2="108" y2="36" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+      <line x1="124" y1="20" x2="124" y2="40" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+
+    <!-- 極簡十字星菱形 -->
+    <svg class="bg-svg bg-skz-diamond" viewBox="0 0 100 100" fill="none">
+      <polygon points="50,10 90,50 50,90 10,50" stroke="#fca5a5" stroke-width="1.8" fill="rgba(252,165,165,0.08)"/>
+      <polygon points="50,24 76,50 50,76 24,50" stroke="#fecaca" stroke-width="1.2"/>
+    </svg>
+
+    <div class="bg-skz-text">STRAY • 8</div>
+
+    <!-- ===== 通用星光與星軌 ===== -->
+    <svg class="bg-svg bg-stars-left" viewBox="0 0 100 100" fill="#f3e8ff">
+      <path d="M25 10 L27 23 L40 25 L27 27 L25 40 L23 27 L10 25 L23 23 Z"/>
+      <circle cx="72" cy="30" r="2.4"/>
+      <circle cx="58" cy="68" r="1.8"/>
+      <path d="M78 65 L79.5 74 L88.5 75.5 L79.5 77 L78 86 L76.5 77 L67.5 75.5 L76.5 74 Z"/>
+    </svg>
+
+    <svg class="bg-svg bg-stars-right" viewBox="0 0 100 100" fill="#fecaca">
+      <path d="M30 16 L31.5 25 L40.5 26.5 L31.5 28 L30 37 L28.5 28 L19.5 26.5 L28.5 25 Z"/>
+      <circle cx="70" cy="24" r="2.2"/>
+      <circle cx="62" cy="70" r="2"/>
+      <path d="M20 72 L21 78 L27 79 L21 80 L20 86 L19 80 L13 79 L19 78 Z"/>
+    </svg>
+
+    <svg class="bg-svg bg-orbit-top" viewBox="0 0 520 120" fill="none">
+      <ellipse cx="260" cy="60" rx="240" ry="38" stroke="#e9d5ff" stroke-width="1.2" stroke-dasharray="6 8"/>
+      <circle cx="75" cy="36" r="3" fill="#e9d5ff"/>
+      <circle cx="445" cy="84" r="3" fill="#fca5a5"/>
+    </svg>
+
+    <svg class="bg-svg bg-orbit-bottom" viewBox="0 0 140 120" fill="none">
+      <ellipse cx="70" cy="60" rx="58" ry="22" stroke="#c084fc" stroke-width="1.5"/>
+      <circle cx="112" cy="48" r="3" fill="#e9d5ff"/>
+      <circle cx="28" cy="70" r="2.2" fill="#fca5a5"/>
+    </svg>
+  </div>
+
+  <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">
+    <span id="soundIcon">🔊</span> <span id="soundText">音效開</span>
+  </button>
+
+  <div class="container">
+    <header>
+      <h1>殘酷二選一</h1>
+    </header>
+
+    <div class="top-bar">
+      <div class="pool-info">目前題號：<span id="currentNum">1</span> / <span id="totalCount">15</span></div>
+      <div class="stats">已回答：<span id="answeredCount">0</span> 題</div>
+    </div>
+
+    <div class="arena" id="arena">
+      <button class="option-card opt-a" id="btnOptA" onclick="chooseOption('A')">
+        <div class="fill-bar" id="fillA"></div>
+        <div class="option-text" id="textA">載入中...</div>
+        <div class="result-overlay" id="resA">
+          <div class="percent" id="pctA">0%</div>
+          <div class="votes-count" id="votesA">0 人選擇</div>
+        </div>
+      </button>
+
+      <div class="vs-badge">VS</div>
+
+      <button class="option-card opt-b" id="btnOptB" onclick="chooseOption('B')">
+        <div class="fill-bar" id="fillB"></div>
+        <div class="option-text" id="textB">載入中...</div>
+        <div class="result-overlay" id="resB">
+          <div class="percent" id="pctB">0%</div>
+          <div class="votes-count" id="votesB">0 人選擇</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div class="finish-screen" id="finishScreen">
+      <div class="finish-emoji">🎉</div>
+      <div class="finish-title">全部挑戰完成！</div>
+      <div class="finish-subtitle">你已經完成了全部 <span id="finishTotal">15</span> 道殘酷二選一！</div>
+      <button class="btn btn-next" onclick="restartGame()">🔄 重新開始</button>
+    </div>
+
+    <div class="controls" id="controlsBar">
+      <button class="btn btn-next" onclick="handleNextClick()" id="btnNext">下一題 ➜</button>
+    </div>
+
+    <button class="reset-link" onclick="resetDefaultQuestions()">重新開始（回到第 1 題）</button>
+  </div>
+
+  <script>
+    // ====== Web Audio API 音效系統 ======
+    let audioCtx = null;
+    let soundEnabled = localStorage.getItem('wyr_sound') !== 'false';
+
+    function updateSoundUI() {
+      const btn = document.getElementById('soundToggle');
+      const icon = document.getElementById('soundIcon');
+      const text = document.getElementById('soundText');
+      if (soundEnabled) {
+        btn.classList.remove('muted');
+        icon.textContent = '🔊';
+        text.textContent = '音效開';
+      } else {
+        btn.classList.add('muted');
+        icon.textContent = '🔇';
+        text.textContent = '靜音';
+      }
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('wyr_sound', soundEnabled);
+      updateSoundUI();
+      if (soundEnabled) {
+        initAudio();
+        playTone(523.25, 0.08, 'sine', 0.15);
+      }
+    }
+
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.2, delay = 0) {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playChoiceSound(choice) {
+      if (!soundEnabled) return;
+      const baseFreq = choice === 'A' ? 587.33 : 440;
+      playTone(baseFreq, 0.12, 'triangle', 0.22);
+      playTone(523.25, 0.25, 'sine', 0.12, 0.1);
+      playTone(659.25, 0.28, 'sine', 0.12, 0.16);
+      playTone(783.99, 0.35, 'sine', 0.12, 0.22);
+    }
+
+    function playFinishSound() {
+      if (!soundEnabled) return;
+      playTone(523.25, 0.18, 'triangle', 0.2, 0);
+      playTone(659.25, 0.18, 'triangle', 0.2, 0.12);
+      playTone(783.99, 0.18, 'triangle', 0.2, 0.24);
+      playTone(1046.50, 0.45, 'sine', 0.25, 0.36);
+    }
+
+    function playNextSound() {
+      if (!soundEnabled) return;
+      initAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(560, now + 0.1);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    }
+
+    function playClickSound() {
+      playTone(680, 0.05, 'sine', 0.08);
+    }
+
+    updateSoundUI();
+
+    // ====== 依照打亂後的指定順序 (15 題) ======
+    const allQuestions = [
+      { a: "每次買新鞋第一天出門就一定會被別人踩到", b: "每次剛洗完頭出門就突然下傾盆大雨", ratioA: 43 },
+      { a: "抽到本命演唱會最前排搖滾區，但全程被前面的人用手機擋住", b: "坐在山頂最後一排，但視野超清楚、音響超神", ratioA: 24 },
+      { a: "每次搭公車或捷運都剛好差一秒關門", b: "每次買飲料都剛好在你前一個人賣完最後一杯", ratioA: 46 },
+      { a: "喪屍爆發時，你必須跟「全班最膽小的人」組隊活 30 天", b: "必須一個人獨自待在「學校半夜的地下室」一整晚", ratioA: 62 },
+      { a: "每次追劇或看動漫剛看到一半就被同學暴雷大結局", b: "每次看影片或動漫在最精彩的地方一定會跳出 30 秒不能跳過的廣告", ratioA: 26 },
+      { a: "體育課在大太陽底下跑 1600 公尺", b: "一整天連上八節數學與物理課（不能趴下睡覺）", ratioA: 38 },
+      { a: "跟曖昧對象單獨吃飯時突然超大聲打嗝", b: "在安靜的圖書館裡肚子發出像怪獸一樣的超大叫聲", ratioA: 32 },
+      { a: "一輩子不能吃任何炸物與火鍋", b: "一輩子不能喝手搖飲、咖啡與任何含糖飲料", ratioA: 42 },
+      { a: "以後段考前一天才發現讀錯範圍", b: "考試寫到最後才發現答案卡全部畫錯格", ratioA: 61 },
+      { a: "要一個 120 公分的迷你本命", b: "要一個 250 公分的巨人本命", ratioA: 56 },
+      { a: "在全班面前報告時麥克風突然爆音尖叫", b: "在喜歡的人面前走路平地大摔跤（還滾了半圈）", ratioA: 72 },
+      { a: "立刻獲得 500 萬台幣，但這輩子都不能再吃甜食與喝飲料", b: "維持現狀，但接下來人生每次買東西都永遠打 7 折", ratioA: 34 },
+      { a: "每次跟別人道別說完「掰掰」後，結果兩個人往同一個方向走超尷尬", b: "在路邊遠遠跟人揮手打招呼，結果發現對方是在揮他後面的人", ratioA: 58 },
+      { a: "每次拉屎都忘記帶衛生紙", b: "每次手機快沒電都找不到充電線", ratioA: 31 },
+      { a: "暑假作業在開學前一天發現完全沒寫", b: "辛苦做了三天的報告檔案忘記存檔直接當機", ratioA: 54 }
+    ];
+
+    let currentQuestionIndex = -1;
+    let hasAnswered = false;
+    let answeredCount = 0;
+
+    function updateCounter() {
+      document.getElementById('totalCount').textContent = allQuestions.length;
+      document.getElementById('currentNum').textContent = Math.min(currentQuestionIndex + 1, allQuestions.length);
+      document.getElementById('answeredCount').textContent = answeredCount;
+    }
+
+    function handleNextClick() {
+      playNextSound();
+      nextQuestion();
+    }
+
+    function showFinishScreen() {
+      document.getElementById('arena').style.display = 'none';
+      document.getElementById('controlsBar').style.display = 'none';
+      document.getElementById('finishTotal').textContent = allQuestions.length;
+      document.getElementById('finishScreen').classList.add('show');
+      playFinishSound();
+    }
+
+    function restartGame() {
+      playClickSound();
+      answeredCount = 0;
+      currentQuestionIndex = -1;
+      document.getElementById('finishScreen').classList.remove('show');
+      document.getElementById('arena').style.display = 'flex';
+      document.getElementById('controlsBar').style.display = 'flex';
+      nextQuestion();
+    }
+
+    function showQuestionByIndex(idx) {
+      currentQuestionIndex = idx;
+      const q = allQuestions[idx];
+      resetUI();
+      updateCounter();
+      document.getElementById('textA').textContent = q.a;
+      document.getElementById('textB').textContent = q.b;
+      document.getElementById('btnOptA').disabled = false;
+      document.getElementById('btnOptB').disabled = false;
+      document.getElementById('btnNext').textContent = (idx === allQuestions.length - 1) ? '查看結果 ➜' : '下一題 ➜';
+    }
+
+    function nextQuestion() {
+      if (currentQuestionIndex >= allQuestions.length - 1) {
+        showFinishScreen();
+        return;
+      }
+      showQuestionByIndex(currentQuestionIndex + 1);
+    }
+
+    function resetUI() {
+      hasAnswered = false;
+      const btnA = document.getElementById('btnOptA');
+      const btnB = document.getElementById('btnOptB');
+      btnA.classList.remove('selected', 'dimmed');
+      btnB.classList.remove('selected', 'dimmed');
+      document.getElementById('resA').classList.remove('show');
+      document.getElementById('resB').classList.remove('show');
+      document.getElementById('fillA').style.height = '0%';
+      document.getElementById('fillB').style.height = '0%';
+    }
+
+    function chooseOption(choice) {
+      if (hasAnswered || currentQuestionIndex === -1) return;
+      hasAnswered = true;
+      answeredCount++;
+      updateCounter();
+
+      playChoiceSound(choice);
+
+      const q = allQuestions[currentQuestionIndex];
+      const btnA = document.getElementById('btnOptA');
+      const btnB = document.getElementById('btnOptB');
+      btnA.disabled = true;
+      btnB.disabled = true;
+
+      if (choice === 'A') {
+        btnA.classList.add('selected');
+        btnB.classList.add('dimmed');
+      } else {
+        btnB.classList.add('selected');
+        btnA.classList.add('dimmed');
+      }
+
+      const pctA = q.ratioA;
+      const pctB = 100 - pctA;
+
+      const totalVotes = Math.floor(Math.random() * 45000) + 12000;
+      const votesA = Math.round(totalVotes * (pctA / 100)) + (choice === 'A' ? 1 : 0);
+      const votesB = Math.round(totalVotes * (pctB / 100)) + (choice === 'B' ? 1 : 0);
+
+      document.getElementById('pctA').textContent = `${pctA}%`;
+      document.getElementById('pctB').textContent = `${pctB}%`;
+      document.getElementById('votesA').textContent = `${votesA.toLocaleString()} 人選擇`;
+      document.getElementById('votesB').textContent = `${votesB.toLocaleString()} 人選擇`;
+
+      document.getElementById('fillA').style.height = `${pctA}%`;
+      document.getElementById('fillB').style.height = `${pctB}%`;
+
+      document.getElementById('resA').classList.add('show');
+      document.getElementById('resB').classList.add('show');
+    }
+
+    function resetDefaultQuestions() {
+      playClickSound();
+      restartGame();
+    }
+
+    nextQuestion();
+  </script>
+</body>
+</html>
